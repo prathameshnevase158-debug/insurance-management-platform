@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  CUSTOMER
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  name        String
+  email       String    @unique
+  password    String
+  role        Role      @default(CUSTOMER)
+
+  customer    Customer?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Customer {
+  id          Int      @id @default(autoincrement())
+
+  userId      Int      @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dob         DateTime?
+  phone       String?
+  address     String?
+
+  policies    Policy[]
+  documents   Document[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Policy {
+  id              Int      @id @default(autoincrement())
+
+  customerId      Int
+  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  policyType      String
+  policyNumber    String   @unique
+
+  premiumAmount   Float
+
+  startDate       DateTime
+  endDate         DateTime
+
+  status          String   @default("ACTIVE")
+
+  claims          Claim[]
+  payments        PremiumPayment[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Claim {
+  id              Int      @id @default(autoincrement())
+
+  policyId        Int
+  policy          Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  claimAmount     Float
+  reason          String
+
+  status          String   @default("PENDING")
+
+  submissionDate  DateTime @default(now())
+
+  createdAt       DateTime @default(now())
+}
+
+model PremiumPayment {
+  id              Int      @id @default(autoincrement())
+
+  policyId        Int
+  policy          Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  paymentDate     DateTime @default(now())
+
+  amount          Float
+
+  paymentStatus   String
+
+  createdAt       DateTime @default(now())
+}
+
+model Document {
+  id              Int      @id @default(autoincrement())
+
+  customerId      Int
+  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  fileName        String
+  filePath        String
+
+  uploadedAt      DateTime @default(now())
+}
