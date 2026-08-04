@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import customerApi from "../../services/customerApi";
 
 function CustomerLogin() {
-
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -11,37 +10,31 @@ function CustomerLogin() {
     password: "",
   });
 
-  const handleChange = (e) => {
+  const [loading, setLoading] = useState(false);
 
+  const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
-
   };
 
   const handleSubmit = async (e) => {
-
     e.preventDefault();
 
     try {
+      setLoading(true);
 
-const res = await customerApi.post(
-          "/customer/login",
+      const res = await customerApi.post(
+        "/customer/login",
         formData
       );
 
-      localStorage.setItem(
-        "customerToken",
-        res.data.token
-      );
-
+      localStorage.setItem("customerToken", res.data.token);
       localStorage.setItem(
         "customer",
         JSON.stringify(res.data.user)
       );
-
-      alert("Login Successful");
 
       navigate("/customer/dashboard");
 
@@ -52,57 +45,77 @@ const res = await customerApi.post(
         "Login Failed"
       );
 
-    }
+    } finally {
 
+      setLoading(false);
+
+    }
   };
 
   return (
+    <div className="min-h-screen flex justify-center items-center bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700">
 
-    <div className="min-h-screen flex justify-center items-center bg-slate-100">
+      <div className="bg-white/95 backdrop-blur-md shadow-2xl rounded-3xl w-[430px] p-10">
 
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white shadow-lg rounded-lg p-8 w-[400px]"
-      >
+        <div className="text-center mb-8">
 
-        <h1 className="text-3xl font-bold text-center mb-6">
+          <div className="text-6xl mb-3">
+            👤
+          </div>
 
-          Customer Login
+          <h1 className="text-3xl font-bold text-gray-800">
+            Insurance Management
+          </h1>
 
-        </h1>
+          <p className="text-gray-500 mt-2">
+            Customer Portal
+          </p>
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          className="border w-full p-3 rounded mb-4"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+        </div>
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          className="border w-full p-3 rounded mb-4"
-          value={formData.password}
-          onChange={handleChange}
-          required
-        />
+        <form onSubmit={handleSubmit}>
 
-        <button
-          className="bg-blue-600 hover:bg-blue-700 text-white w-full py-3 rounded"
+          <input
+            type="email"
+            name="email"
+            placeholder="Enter Email"
+            className="w-full p-4 rounded-xl border mb-5 focus:ring-2 focus:ring-green-500 outline-none"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+
+          <input
+            type="password"
+            name="password"
+            placeholder="Enter Password"
+            className="w-full p-4 rounded-xl border mb-6 focus:ring-2 focus:ring-green-500 outline-none"
+            value={formData.password}
+            onChange={handleChange}
+            required
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-green-600 hover:bg-green-700 transition duration-300 text-white py-4 rounded-xl text-lg font-semibold shadow-lg"
+          >
+            {loading ? "Please Wait..." : "👤 Login"}
+          </button>
+
+        </form>
+
+        <Link
+          to="/"
+          className="block text-center mt-6 text-green-600 hover:text-green-800 font-semibold"
         >
-          Login
-        </button>
+          ← Back to Home
+        </Link>
 
-      </form>
+      </div>
 
     </div>
-
   );
-
 }
 
 export default CustomerLogin;
