@@ -23,6 +23,7 @@ export const createCustomer = async (req, res) => {
       phone,
       address,
       dob,
+      createdAt,
     } = req.body;
 
     const existingUser = await prisma.user.findUnique({
@@ -47,13 +48,16 @@ export const createCustomer = async (req, res) => {
         password: hashedPassword,
         role: "CUSTOMER",
 
-        customer: {
-          create: {
-            phone,
-            address,
-            dob: dob ? new Date(dob) : null,
-          },
-        },
+customer: {
+  create: {
+    phone,
+    address,
+    dob: dob ? new Date(dob) : null,
+    createdAt: createdAt
+      ? new Date(createdAt)
+      : new Date(),
+  },
+},
       },
 
       include: {
@@ -81,8 +85,6 @@ export const createCustomer = async (req, res) => {
 
 // ================= GET ALL CUSTOMERS =================
 
-// ================= GET ALL CUSTOMERS =================
-
 export const getCustomers = async (req, res) => {
   try {
 
@@ -95,20 +97,10 @@ export const getCustomers = async (req, res) => {
     const whereCondition = {
       role: "CUSTOMER",
 
-      OR: [
-        {
-          name: {
-            contains: search,
-            mode: "insensitive",
-          },
-        },
-        {
-          email: {
-            contains: search,
-            mode: "insensitive",
-          },
-        },
-      ],
+      name: {
+        contains: search,
+        mode: "insensitive",
+      },
     };
 
     const totalCustomers = await prisma.user.count({
@@ -317,10 +309,10 @@ export const getCustomerHistory = async (req, res) => {
 
     const { id } = req.params;
 
-    const customer = await prisma.customer.findUnique({
+    const customer = await prisma.customer.findFirst({
 
       where: {
-        id: Number(id),
+        userId: Number(id),
       },
 
       include: {
@@ -329,10 +321,10 @@ export const getCustomerHistory = async (req, res) => {
 
         policies: {
 
-       include: {
-  claims: true,
-  payments: true,
-},
+          include: {
+            claims: true,
+            payments: true,
+          },
           orderBy: {
             id: "desc",
           },
@@ -374,4 +366,51 @@ export const getCustomerHistory = async (req, res) => {
 
   }
 
+};
+
+export const getCustomerGrowth = async (req, res) => {
+  try {
+    const customers = await prisma.customer.findMany({
+      select: {
+        createdAt: true,
+      },
+    });
+
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
+
+    const growth = months.map((month) => ({
+      month,
+      customers: 0,
+    }));
+
+    customers.forEach((customer) => {
+      const index = new Date(customer.createdAt).getMonth();
+      growth[index].customers++;
+    });
+
+    res.json({
+      success: true,
+      growth,
+    });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+  }
 };

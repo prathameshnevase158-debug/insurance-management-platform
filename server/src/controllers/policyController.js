@@ -414,35 +414,51 @@ export const getExpiringPolicies = async (req, res) => {
     const today = new Date();
 
     const next30Days = new Date();
-
     next30Days.setDate(today.getDate() + 30);
 
-    const policies = await prisma.policy.findMany({
+    // Expired Policies
+    const expiredPolicies = await prisma.policy.findMany({
 
       where: {
-
         endDate: {
-
-          gte: today,
-
-          lte: next30Days,
-
+          lt: today,
         },
-
       },
 
       include: {
-
         customer: {
-
           include: {
-
             user: true,
-
           },
-
         },
+      },
 
+      orderBy: {
+        endDate: "asc",
+      },
+
+    });
+
+    // Expiring Soon Policies
+    const expiringSoon = await prisma.policy.findMany({
+
+      where: {
+        endDate: {
+          gte: today,
+          lte: next30Days,
+        },
+      },
+
+      include: {
+        customer: {
+          include: {
+            user: true,
+          },
+        },
+      },
+
+      orderBy: {
+        endDate: "asc",
       },
 
     });
@@ -451,9 +467,13 @@ export const getExpiringPolicies = async (req, res) => {
 
       success: true,
 
-      count: policies.length,
+      expiredCount: expiredPolicies.length,
 
-      policies,
+      expiringSoonCount: expiringSoon.length,
+
+      expiredPolicies,
+
+      expiringSoon,
 
     });
 
@@ -462,13 +482,75 @@ export const getExpiringPolicies = async (req, res) => {
     console.log(error);
 
     res.status(500).json({
-
       success: false,
-
       message: "Server Error",
-
     });
 
   }
 
+};
+
+export const getPolicyNotifications = async (req, res) => {
+  try {
+
+    const today = new Date();
+
+    const next7Days = new Date();
+    next7Days.setDate(today.getDate() + 7);
+
+    const expiredPolicies = await prisma.policy.findMany({
+      where: {
+        endDate: {
+          lt: today,
+        },
+      },
+      include: {
+        customer: {
+          include: {
+            user: true,
+          },
+        },
+      },
+      orderBy: {
+        endDate: "asc",
+      },
+    });
+
+    const expiringSoon = await prisma.policy.findMany({
+      where: {
+        endDate: {
+          gte: today,
+          lte: next7Days,
+        },
+      },
+      include: {
+        customer: {
+          include: {
+            user: true,
+          },
+        },
+      },
+      orderBy: {
+        endDate: "asc",
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      expiredCount: expiredPolicies.length,
+      expiringSoonCount: expiringSoon.length,
+      expiredPolicies,
+      expiringSoon,
+    });
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
+
+  }
 };

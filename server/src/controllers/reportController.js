@@ -74,31 +74,83 @@ export const getReports = async (req, res) => {
                 },
             });
 
-        res.status(200).json({
-            success: true,
+        const currentMonth = new Date().getMonth();
+        const currentYear = new Date().getFullYear();
 
-            reports: {
-                totalCustomers,
-
-                totalPolicies,
-                activePolicies,
-                expiredPolicies,
-                cancelledPolicies,
-
-                totalClaims,
-                approvedClaims,
-                pendingClaims,
-                rejectedClaims,
-
-                totalPayments,
-                paidPayments,
-                pendingPayments,
-                failedPayments,
-
-                premiumCollection:
-                    premiumCollection._sum.amount || 0,
+        const monthlyCustomers = await prisma.customer.count({
+            where: {
+                createdAt: {
+                    gte: new Date(currentYear, currentMonth, 1),
+                    lt: new Date(currentYear, currentMonth + 1, 1),
+                },
             },
         });
+
+        const monthlyPolicies = await prisma.policy.count({
+            where: {
+                createdAt: {
+                    gte: new Date(currentYear, currentMonth, 1),
+                    lt: new Date(currentYear, currentMonth + 1, 1),
+                },
+            },
+        });
+
+        const monthlyClaims = await prisma.claim.count({
+            where: {
+                createdAt: {
+                    gte: new Date(currentYear, currentMonth, 1),
+                    lt: new Date(currentYear, currentMonth + 1, 1),
+                },
+            },
+        });
+
+        const monthlyPremium =
+            await prisma.premiumPayment.aggregate({
+                _sum: {
+                    amount: true,
+                },
+                where: {
+                    paymentStatus: "PAID",
+                    createdAt: {
+                        gte: new Date(currentYear, currentMonth, 1),
+                        lt: new Date(currentYear, currentMonth + 1, 1),
+                    },
+                },
+            });
+
+res.status(200).json({
+  success: true,
+
+  reports: {
+    totalCustomers,
+
+    totalPolicies,
+    activePolicies,
+    expiredPolicies,
+    cancelledPolicies,
+
+    totalClaims,
+    approvedClaims,
+    pendingClaims,
+    rejectedClaims,
+
+    totalPayments,
+    paidPayments,
+    pendingPayments,
+    failedPayments,
+
+    premiumCollection:
+      premiumCollection._sum.amount || 0,
+
+    monthlyBusiness: {
+      customers: monthlyCustomers,
+      policies: monthlyPolicies,
+      claims: monthlyClaims,
+      premium: monthlyPremium._sum.amount || 0,
+    },
+  },
+});
+
     } catch (error) {
         console.log(error);
 

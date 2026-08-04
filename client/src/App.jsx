@@ -27,6 +27,28 @@ import ViewDocument from "./pages/ViewDocument";
 import EditDocument from "./pages/EditDocument";
 
 import Reports from "./pages/Reports";
+import CustomerHistory from "./pages/CustomerHistory";
+import AddEmployee from "./pages/AddEmployee";
+
+import Employees from "./pages/Employees";
+import Departments from "./pages/Departments";
+
+import CustomerLogin from "./pages/customer/CustomerLogin";
+import CustomerDashboard from "./pages/customer/CustomerDashboard";
+
+import MyClaims from "./pages/customer/MyClaims";
+
+import MyPolicies from "./pages/customer/MyPolicies";
+
+import RaiseClaim from "./pages/customer/RaiseClaim";
+
+import MyPayments from "./pages/customer/MyPayments";
+
+import MyDocuments from "./pages/customer/MyDocuments";
+
+import MyProfile from "./pages/customer/MyProfile";
+
+import ChangePassword from "./pages/customer/ChangePassword";
 
 function App() {
 
@@ -63,6 +85,10 @@ function App() {
       <Route
         path="/customers/edit/:id"
         element={<EditCustomer />}
+      />
+      <Route
+        path="/customers/history/:id"
+        element={<CustomerHistory />}
       />
 
       {/* Policies */}
@@ -155,7 +181,60 @@ function App() {
         element={<Reports />}
       />
 
+      <Route path="/employees" element={<Employees />} />
+
+      <Route path="/employees/add" element={<AddEmployee />} />
+
+      <Route path="/departments" element={<Departments />} />
+
+      <Route
+        path="/customer/login"
+        element={<CustomerLogin />}
+      />
+
+      <Route
+        path="/customer/dashboard"
+        element={<CustomerDashboard />}
+      />
+
+   <Route
+  path="/customer/policies"
+  element={<MyPolicies />}
+/>
+
+<Route
+  path="/customer/claims"
+  element={<MyClaims />}
+/>
+
+<Route
+  path="/customer/claims/add"
+  element={<RaiseClaim />}
+/>
+
+<Route
+  path="/customer/payments"
+  element={<MyPayments />}
+/>
+
+<Route
+  path="/customer/documents"
+  element={<MyDocuments />}
+/>
+
+<Route
+  path="/customer/profile"
+  element={<MyProfile />}
+/>
+
+<Route
+  path="/customer/change-password"
+  element={<ChangePassword />}
+/>
+
     </Routes>
+
+
 
   );
 

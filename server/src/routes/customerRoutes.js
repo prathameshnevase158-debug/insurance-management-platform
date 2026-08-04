@@ -7,6 +7,7 @@ import {
   updateCustomer,
   deleteCustomer,
   getCustomerHistory,
+  getCustomerGrowth,
 } from "../controllers/customerController.js";
 
 import { customerValidation } from "../validations/customerValidation.js";
@@ -64,6 +65,13 @@ router.get(
   protect,
   authorize("ADMIN", "AGENT"),
   getCustomers
+);
+
+router.get(
+  "/growth",
+  protect,
+  authorize("ADMIN", "AGENT"),
+  getCustomerGrowth
 );
 
 /**

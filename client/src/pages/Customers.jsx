@@ -5,14 +5,19 @@ import api from "../services/api";
 
 function Customers() {
   const [customers, setCustomers] = useState([]);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchCustomers();
-  }, []);
+  }, [search]);
 
   const fetchCustomers = async () => {
     try {
-      const res = await api.get("/customers");
+      const res = await api.get("/customers", {
+        params: {
+          search,
+        },
+      });
       setCustomers(res.data.customers || []);
     } catch (err) {
       console.log(err);
@@ -55,7 +60,15 @@ function Customers() {
           Add Customer
         </Link>
       </div>
-
+      <div className="mb-5">
+        <input
+          type="text"
+          placeholder="Search by Name or Email..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="border rounded px-4 py-2 w-80"
+        />
+      </div>
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <table className="w-full">
           <thead className="bg-gray-100">
@@ -96,6 +109,13 @@ function Customers() {
                       className="bg-yellow-500 text-white px-3 py-1 rounded mr-2 hover:bg-yellow-600"
                     >
                       Edit
+                    </Link>
+
+                    <Link
+                      to={`/customers/history/${customer.id}`}
+                      className="bg-blue-600 text-white px-3 py-1 rounded mr-2 hover:bg-blue-700"
+                    >
+                      History
                     </Link>
 
                     <button

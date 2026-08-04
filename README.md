@@ -7,28 +7,30 @@ This application helps insurance companies manage customers, insurance policies,
 ---
 
 #  Project Overview
+# Project Overview
 
-The Insurance Management Platform is a secure web application developed for managing the complete insurance workflow.
+The Insurance Management Platform is a full-stack web application developed to simplify insurance operations for administrators and customers.
 
-The system provides role-based authentication and allows administrators and agents to manage customers, policies, claims, payments and uploaded documents.
+The system provides secure JWT-based authentication, role-based authorization, customer management, policy management, claim processing, premium payment tracking, document management, employee and department management, and a dedicated customer self-service portal.
 
-The application also includes analytics dashboards, PDF report generation and Swagger API documentation.
-
+The project is built using React.js, Node.js, Express.js, PostgreSQL, Prisma ORM, and Tailwind CSS.
 ---
 
-#  Features
+# Features
 
-##  Authentication
+## Authentication
 
+- Secure Admin Login
+- Secure Customer Login
 - JWT Authentication
-- Secure Login
 - Password Hashing using bcrypt
-- Role Based Authorization
+- Change Password
 - Protected Routes
+- Role Based Authorization
 
 ---
 
-##  Dashboard
+## Admin Dashboard
 
 - Total Customers
 - Total Policies
@@ -42,30 +44,45 @@ The application also includes analytics dashboards, PDF report generation and Sw
 
 ---
 
-##  Customer Management
+## Customer Management
 
 - Add Customer
 - Update Customer
 - Delete Customer
 - View Customer Details
+- Customer History
 - Search Customer
 
 ---
 
-##  Policy Management
+## Employee Management
+
+- Add Employee
+- Update Employee
+- Delete Employee
+- View Employees
+
+---
+
+## Department Management
+
+- Add Department
+- Update Department
+- Delete Department
+
+---
+
+## Policy Management
 
 - Create Policy
 - Update Policy
 - Delete Policy
-- Renew Policy
-- Cancel Policy
-- Search Policy
-- Filter by Status
-- Auto Policy Number Generation
+- Search Policies
+- Filter Policies
 
 ---
 
-##  Claims Management
+## Claims Management
 
 - Create Claim
 - Edit Claim
@@ -73,48 +90,62 @@ The application also includes analytics dashboards, PDF report generation and Sw
 - Approve Claim
 - Reject Claim
 - Search Claims
-- Filter Claims
 
 ---
 
-##  Payment Management
+## Payment Management
 
 - Add Payment
 - Update Payment
 - Delete Payment
 - Payment Status
-- Search Payments
 
 ---
 
-##  Document Management
+## Document Management
 
 - Upload Documents
-- Download Documents
-- Delete Documents
 - View Documents
+- Delete Documents
 
 ---
 
-##  Reports & Analytics
+## Reports
 
-- Dashboard Analytics
-- Charts using Chart.js
-- Policy Statistics
-- Claim Statistics
-- Payment Statistics
-- PDF Report Download
+- Customer Reports
+- Policy Reports
+- Claim Reports
+- Payment Reports
+- Excel Export
 
 ---
 
-##  Security
+## Customer Portal
+
+- Customer Dashboard
+- View My Policies
+- Raise Claim
+- View My Claims
+- View My Payments
+- View My Documents
+- Update Profile
+- Change Password
+
+---
+
+## API Documentation
+
+- Swagger UI Documentation
+
+---
+
+## Security
 
 - JWT Authentication
-- Password Encryption (bcrypt)
+- Role Based Authorization
+- Password Encryption
 - Protected APIs
 - Input Validation
-- Role Based Authorization
-
 ---
 
 #  Tech Stack
@@ -137,6 +168,7 @@ The application also includes analytics dashboards, PDF report generation and Sw
 - Express Validator
 - Multer
 - Swagger UI
+- bcryptjs
 
 ---
 
@@ -221,13 +253,15 @@ ORM:
 
 - Prisma ORM
 
-Main Tables:
+Main Tables
 
 - Users
 - Customers
+- Employees
+- Departments
 - Policies
 - Claims
-- Payments
+- Premium Payments
 - Documents
 
 ---
@@ -248,23 +282,26 @@ http://localhost:5000/api-docs
 
 - Dashboard Access
 - Customer Management
+- Employee Management
+- Department Management
 - Policy Management
-- Claim Approval / Rejection
+- Claim Approval
 - Payment Management
 - Document Management
-- Reports & Analytics
+- Reports
+- Swagger API
 
-## Agent
+## Customer
 
-- Customer Management
-- Policy Creation
-- Claim Creation
-- Payment Entry
-- Document Upload
+- Customer Dashboard
+- View Policies
+- Raise Claims
+- View Claims
+- View Payments
+- View Documents
+- Update Profile
+- Change Password
 
----
-
----
 
 # Project Screenshots
 
@@ -326,31 +363,33 @@ http://localhost:5000/api-docs
 
 ![Swagger Endpoints](./screenshots/swagger2.png)
 
-#  Future Enhancements
+# Future Enhancements
 
+- Forgot Password
 - Email Notifications
 - SMS Notifications
-- Excel Export
+- Policy Renewal
+- Policy Expiry Alerts
 - Pagination
 - Audit Logs
 - Dark Mode
-- Forgot Password
-- Profile Management
-
 ---
 
-#  Main Modules
+# Main Modules
 
 - Authentication
 - Dashboard
 - Customers
+- Employees
+- Departments
 - Policies
 - Claims
 - Payments
 - Documents
 - Reports
-- Swagger APIs
-- PDF Reports
+- Customer Portal
+- Swagger API
+- Excel Export
 
 ---
 

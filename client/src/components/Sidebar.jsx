@@ -7,13 +7,42 @@ function Sidebar() {
   const navigate = useNavigate();
 
   const menus = [
-    { name: "Dashboard", path: "/dashboard" },
-    { name: "Customers", path: "/customers" },
-    { name: "Policies", path: "/policies" },
-    { name: "Claims", path: "/claims" },
-    { name: "Payments", path: "/payments" },
-    { name: "Documents", path: "/documents" },
-    { name: "Reports", path: "/reports" },
+    {
+      name: "Dashboard",
+      path: "/dashboard",
+    },
+    {
+      name: "Customers",
+      path: "/customers",
+    },
+    {
+      name: "Employee Management",
+      path: "/employees",
+    },
+    {
+      name: "Departments",
+      path: "/departments",
+    },
+    {
+      name: "Policies",
+      path: "/policies",
+    },
+    {
+      name: "Claims",
+      path: "/claims",
+    },
+    {
+      name: "Payments",
+      path: "/payments",
+    },
+    {
+      name: "Documents",
+      path: "/documents",
+    },
+    {
+      name: "Reports",
+      path: "/reports",
+    },
   ];
 
   const logout = () => {
@@ -31,9 +60,7 @@ function Sidebar() {
       <div className="text-center py-6 border-b border-slate-700">
 
         <h1 className="text-2xl font-bold">
-
           Insurance Panel
-
         </h1>
 
       </div>
@@ -57,6 +84,17 @@ function Sidebar() {
         ))}
 
       </nav>
+
+      <div className="p-5 border-t border-slate-700">
+
+        <button
+          onClick={logout}
+          className="w-full bg-red-600 hover:bg-red-700 py-2 rounded-lg"
+        >
+          Logout
+        </button>
+
+      </div>
 
     </div>
 

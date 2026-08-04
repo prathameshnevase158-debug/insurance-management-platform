@@ -28,13 +28,12 @@ export const uploadDocument = async (req, res) => {
       data: {
         customerId: Number(customerId),
         fileName: req.file.originalname,
-        filePath: req.file.path,
-      },
+filePath: req.file.filename,      },
     });
 
-    document.fileUrl =
-      "http://localhost:5000/uploads/documents/" +
-      document.filePath.split("\\").pop();
+document.fileUrl =
+  "http://localhost:5000/uploads/documents/" +
+  document.filePath;
 
     res.status(201).json({
       success: true,
@@ -75,9 +74,9 @@ export const getDocuments = async (req, res) => {
 
     const updatedDocuments = documents.map((doc) => ({
       ...doc,
-      fileUrl:
-        "http://localhost:5000/uploads/documents/" +
-        doc.filePath.split("\\").pop(),
+     fileUrl:
+  "http://localhost:5000/uploads/documents/" +
+  doc.filePath,
     }));
 
     res.status(200).json({
@@ -127,10 +126,10 @@ export const getDocumentById = async (req, res) => {
       });
     }
 
-    document.fileUrl =
-      "http://localhost:5000/uploads/documents/" +
-      document.filePath.split("\\").pop();
-
+ document.fileUrl =
+  "http://localhost:5000/uploads/documents/" +
+  document.filePath;
+  
     res.status(200).json({
       success: true,
       document,
@@ -178,7 +177,7 @@ export const updateDocument = async (req, res) => {
 
     if (req.file) {
       updateData.fileName = req.file.originalname;
-      updateData.filePath = req.file.path;
+updateData.filePath = req.file.filename;
     }
 
     const updatedDocument = await prisma.document.update({
@@ -188,9 +187,9 @@ export const updateDocument = async (req, res) => {
       data: updateData,
     });
 
-    updatedDocument.fileUrl =
-      "http://localhost:5000/uploads/documents/" +
-      updatedDocument.filePath.split("\\").pop();
+updatedDocument.fileUrl =
+  "http://localhost:5000/uploads/documents/" +
+  updatedDocument.filePath;
 
     res.status(200).json({
       success: true,

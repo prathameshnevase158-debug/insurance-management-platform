@@ -36,12 +36,15 @@ model Customer {
   phone       String?
   address     String?
 
+  joiningDate DateTime?   // <-- NEW FIELD
+
   policies    Policy[]
   documents   Document[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
 
 model Policy {
   id              Int      @id @default(autoincrement())
@@ -83,18 +86,24 @@ model Claim {
 }
 
 model PremiumPayment {
+
   id              Int      @id @default(autoincrement())
 
   policyId        Int
   policy          Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
 
-  paymentDate     DateTime @default(now())
-
   amount          Float
 
-  paymentStatus   String
+ dueDate          DateTime?
+ 
+  paymentDate     DateTime?
+
+  paymentStatus   String   @default("PENDING")
+
+  remarks         String?
 
   createdAt       DateTime @default(now())
+
 }
 
 model Document {
@@ -107,4 +116,43 @@ model Document {
   filePath        String
 
   uploadedAt      DateTime @default(now())
+}
+
+model Department {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+
+  employees   Employee[]
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Employee {
+
+  id             Int        @id @default(autoincrement())
+  
+departmentId   Int
+department     Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  fullName       String
+  email          String     @unique
+  phone          String     @unique
+
+  designation    String
+
+  salary         Float
+
+  joiningDate    DateTime
+
+  status         String     @default("ACTIVE")
+
+  address        String?
+
+  photo          String?
+
+  createdAt      DateTime   @default(now())
+
+  updatedAt      DateTime   @updatedAt
 }

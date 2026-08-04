@@ -9,6 +9,7 @@ import {
   renewPolicy,
   cancelPolicy,
   getExpiringPolicies,
+  getPolicyNotifications,
 } from "../controllers/policyController.js";
 
 import { policyValidation } from "../validations/policyValidation.js";
@@ -55,7 +56,12 @@ router.get(
   authorize("ADMIN", "AGENT"),
   getExpiringPolicies
 );
-
+router.get(
+  "/notifications",
+  protect,
+  authorize("ADMIN", "AGENT"),
+  getPolicyNotifications
+);
 // ================= GET POLICY BY ID =================
 
 router.get(
