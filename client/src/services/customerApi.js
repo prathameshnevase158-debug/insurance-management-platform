@@ -1,11 +1,10 @@
 import axios from "axios";
 
 const customerApi = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api`,
 });
 
 customerApi.interceptors.request.use((config) => {
-
   const token = localStorage.getItem("customerToken");
 
   if (token) {
@@ -13,7 +12,6 @@ customerApi.interceptors.request.use((config) => {
   }
 
   return config;
-
 });
 
 export default customerApi;

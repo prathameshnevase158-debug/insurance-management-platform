@@ -77,7 +77,7 @@ function ViewDocument() {
   <br />
 
   <a
-    href={`http://localhost:5000/${document.filePath.replace(/\\/g, "/")}`}
+    href={`${import.meta.env.VITE_API_URL || "http://localhost:5000"}/${document.filePath.replace(/\\/g, "/")}`}
     target="_blank"
     rel="noreferrer"
     className="text-blue-600 underline"
