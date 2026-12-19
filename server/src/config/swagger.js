@@ -10,11 +10,15 @@ const options = {
       description: "Backend API Documentation",
     },
     servers: [
-      {
-        url: "http://localhost:5000",
-        description: "Local Server",
-      },
-    ],
+  {
+    url: "https://insurance-management-platform-d5bn.onrender.com",
+    description: "Live Render Server",
+  },
+  {
+    url: "http://localhost:5000",
+    descripgit statustion: "Local Server",
+  },
+],
     components: {
       securitySchemes: {
         bearerAuth: {
