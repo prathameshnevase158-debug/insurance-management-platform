@@ -16,7 +16,7 @@ const options = {
   },
   {
     url: "http://localhost:5000",
-    descripgit statustion: "Local Server",
+    description: "Local Server",
   },
 ],
     components: {
