@@ -21,6 +21,8 @@ model User {
   role     Role   @default(CUSTOMER)
 
   customer          Customer?
+
+  employee          Employee?
   assignedClaims    Claim[]    @relation("AssignedClaims")
   auditLogs         AuditLog[]
   verifiedDocuments Document[] @relation("DocumentVerifier")
@@ -155,6 +157,9 @@ model Department {
 model Employee {
   id Int @id @default(autoincrement())
 
+  userId Int?  @unique
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
   departmentId Int
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
 
@@ -163,19 +168,13 @@ model Employee {
   phone    String @unique
 
   designation String
-
   salary Float
-
   joiningDate DateTime
-
   status String @default("ACTIVE")
-
   address String?
-
   photo String?
 
   createdAt DateTime @default(now())
-
   updatedAt DateTime @updatedAt
 }
 
