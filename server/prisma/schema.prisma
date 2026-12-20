@@ -14,145 +14,191 @@ enum Role {
 }
 
 model User {
-  id          Int       @id @default(autoincrement())
-  name        String
-  email       String    @unique
-  password    String
-  role        Role      @default(CUSTOMER)
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     Role   @default(CUSTOMER)
 
-  customer    Customer?
+  customer          Customer?
+  assignedClaims    Claim[]    @relation("AssignedClaims")
+  auditLogs         AuditLog[]
+  verifiedDocuments Document[] @relation("DocumentVerifier")
 
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Customer {
-  id          Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  userId      Int      @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  dob         DateTime?
-  phone       String?
-  address     String?
+  dob     DateTime?
+  phone   String?
+  address String?
 
-  joiningDate DateTime?   // <-- NEW FIELD
+  joiningDate DateTime? // <-- NEW FIELD
 
-  policies    Policy[]
-  documents   Document[]
+  policies  Policy[]
+  documents Document[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-
 model Policy {
-  id              Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  customerId      Int
-  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  policyType      String
-  policyNumber    String   @unique
+  policyType   String
+  policyNumber String @unique
 
-  premiumAmount   Float
+  premiumAmount Float
 
-  startDate       DateTime
-  endDate         DateTime
+  startDate DateTime
+  endDate   DateTime
 
-  status          String   @default("ACTIVE")
+  status String @default("ACTIVE")
 
-  claims          Claim[]
-  payments        PremiumPayment[]
+  claims    Claim[]
+  payments  PremiumPayment[]
+  documents Document[]
+  qrToken   String           @unique @default(cuid())
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Claim {
-  id              Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  policyId        Int
-  policy          Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  policyId Int
+  policy   Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
 
-  claimAmount     Float
-  reason          String
+  claimAmount Float
+  reason      String
 
-  status          String   @default("PENDING")
+  status          String     @default("PENDING")
+  assignedAgentId Int?
+  assignedAgent   User?      @relation("AssignedClaims", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  documents       Document[]
 
-  submissionDate  DateTime @default(now())
+  submissionDate DateTime @default(now())
 
-  createdAt       DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model PremiumPayment {
+  id Int @id @default(autoincrement())
 
-  id              Int      @id @default(autoincrement())
+  policyId Int
+  policy   Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
 
-  policyId        Int
-  policy          Policy   @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  amount Float
 
-  amount          Float
+  dueDate DateTime?
 
- dueDate          DateTime?
- 
-  paymentDate     DateTime?
+  paymentDate DateTime?
 
-  paymentStatus   String   @default("PENDING")
+  paymentStatus String @default("PENDING")
 
-  remarks         String?
+  remarks String?
 
-  createdAt       DateTime @default(now())
-
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  lastReminderAt DateTime?
 }
 
 model Document {
-  id              Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  customerId      Int
-  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  fileName        String
-  filePath        String
+  fileName     String
+  filePath     String
+  documentType String  @default("IDENTITY")
+  mimeType     String?
+  fileSize     Int?
+  policyId     Int?
+  policy       Policy? @relation(fields: [policyId], references: [id], onDelete: SetNull)
+  claimId      Int?
+  claim        Claim?  @relation(fields: [claimId], references: [id], onDelete: SetNull)
 
-  uploadedAt      DateTime @default(now())
+  uploadedAt          DateTime  @default(now())
+  verificationStatus  String    @default("PENDING")
+  verificationRemarks String?
+  verifiedAt          DateTime?
+  verifiedById        Int?
+  verifiedBy          User?     @relation("DocumentVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([verificationStatus])
+  @@index([verifiedById])
 }
 
 model Department {
-  id          Int        @id @default(autoincrement())
-  name        String     @unique
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
   description String?
 
-  employees   Employee[]
+  employees Employee[]
 
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Employee {
+  id Int @id @default(autoincrement())
 
-  id             Int        @id @default(autoincrement())
-  
-departmentId   Int
-department     Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
 
-  fullName       String
-  email          String     @unique
-  phone          String     @unique
+  fullName String
+  email    String @unique
+  phone    String @unique
 
-  designation    String
+  designation String
 
-  salary         Float
+  salary Float
 
-  joiningDate    DateTime
+  joiningDate DateTime
 
-  status         String     @default("ACTIVE")
+  status String @default("ACTIVE")
 
-  address        String?
+  address String?
 
-  photo          String?
+  photo String?
 
-  createdAt      DateTime   @default(now())
+  createdAt DateTime @default(now())
 
-  updatedAt      DateTime   @updatedAt
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  actorUserId Int?
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  action      String
+  entity      String
+  entityId    String?
+  method      String
+  path        String
+  statusCode  Int
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model SystemSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
 }
