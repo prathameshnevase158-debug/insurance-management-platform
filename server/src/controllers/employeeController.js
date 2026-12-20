@@ -1,15 +1,13 @@
+
 import prisma from "../config/prisma.js";
 import { validationResult } from "express-validator";
+import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 
-// ======================
-// CREATE EMPLOYEE
-// ======================
-
+// CREATE EMPLOYEE + AGENT LOGIN
 export const createEmployee = async (req, res) => {
   try {
-
     const errors = validationResult(req);
-
     if (!errors.isEmpty()) {
       return res.status(400).json({
         success: false,
@@ -29,182 +27,250 @@ export const createEmployee = async (req, res) => {
       status,
     } = req.body;
 
-    const existingEmployee = await prisma.employee.findFirst({
-      where: {
-        OR: [
-          { email },
-          { phone },
-        ],
-      },
-    });
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const normalizedPhone = String(phone || "").trim();
 
-    if (existingEmployee) {
+    if (
+      !fullName?.trim() ||
+      !normalizedEmail ||
+      !normalizedPhone ||
+      !departmentId ||
+      !designation?.trim() ||
+      salary === undefined ||
+      !joiningDate
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Employee already exists",
+        message: "All required employee fields must be provided",
       });
     }
 
-    const employee = await prisma.employee.create({
-      data: {
-        fullName,
-        email,
-        phone,
-        departmentId: Number(departmentId),
-        designation,
-        salary: Number(salary),
-        joiningDate: new Date(joiningDate),
-        address,
-        status,
+    const parsedDepartmentId = Number(departmentId);
+    const parsedSalary = Number(salary);
+    const parsedJoiningDate = new Date(joiningDate);
+
+    if (
+      !Number.isInteger(parsedDepartmentId) ||
+      !Number.isFinite(parsedSalary) ||
+      parsedSalary < 0 ||
+      Number.isNaN(parsedJoiningDate.getTime())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid department, salary or joining date",
+      });
+    }
+
+    const [existingEmployee, existingUser, department] =
+      await Promise.all([
+        prisma.employee.findFirst({
+          where: {
+            OR: [
+              { email: normalizedEmail },
+              { phone: normalizedPhone },
+            ],
+          },
+        }),
+        prisma.user.findUnique({
+          where: { email: normalizedEmail },
+        }),
+        prisma.department.findUnique({
+          where: { id: parsedDepartmentId },
+        }),
+      ]);
+
+    if (existingEmployee || existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "Employee email or phone already exists",
+      });
+    }
+
+    if (!department) {
+      return res.status(400).json({
+        success: false,
+        message: "Department not found",
+      });
+    }
+
+    // Generate secure temporary password.
+    const temporaryPassword = randomBytes(12).toString("base64url");
+    const hashedPassword = await bcrypt.hash(temporaryPassword, 12);
+
+    const employee = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name: fullName.trim(),
+          email: normalizedEmail,
+          password: hashedPassword,
+          role: "AGENT",
+        },
+      });
+
+      return tx.employee.create({
+        data: {
+          fullName: fullName.trim(),
+          email: normalizedEmail,
+          phone: normalizedPhone,
+          departmentId: parsedDepartmentId,
+          designation: designation.trim(),
+          salary: parsedSalary,
+          joiningDate: parsedJoiningDate,
+          address: address || null,
+          status: status || "ACTIVE",
+          userId: user.id,
+        },
+        include: {
+          department: true,
+        },
+      });
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Employee and Agent login created successfully",
+      employee,
+      agentLogin: {
+        email: normalizedEmail,
+        temporaryPassword,
+        message: "Share this temporary password securely. It is shown only once.",
       },
     });
-
-    res.status(201).json({
-      success: true,
-      message: "Employee Added Successfully",
-      employee,
-    });
-
   } catch (error) {
+    console.error("Employee creation failed:", error.message);
 
-    console.log(error);
-
-    res.status(500).json({
+    return res.status(error.code === "P2002" ? 409 : 500).json({
       success: false,
-      message: "Server Error",
+      message:
+        error.code === "P2002"
+          ? "Email or phone already exists"
+          : "Unable to create employee",
     });
-
   }
 };
 
-// ======================
 // GET ALL EMPLOYEES
-// ======================
-
 export const getEmployees = async (req, res) => {
-
   try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+    const search = String(req.query.search || "").trim();
 
-    const search = req.query.search || "";
+    const where = search
+      ? {
+          OR: [
+            { fullName: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: "insensitive" } },
+            { designation: { contains: search, mode: "insensitive" } },
+          ],
+        }
+      : {};
 
-    const employees = await prisma.employee.findMany({
-
-      where: {
-
-        OR: [
-
-          {
-            fullName: {
-              contains: search,
-              mode: "insensitive",
+    const [totalRecords, employees] = await Promise.all([
+      prisma.employee.count({ where }),
+      prisma.employee.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          department: true,
+          user: {
+            select: {
+              id: true,
+              email: true,
+              role: true,
             },
           },
+        },
+        orderBy: { id: "desc" },
+      }),
+    ]);
 
-          {
-            email: {
-              contains: search,
-              mode: "insensitive",
-            },
-          },
-
-          {
-            designation: {
-              contains: search,
-              mode: "insensitive",
-            },
-          },
-
-        ],
-
-      },
-
-      include: {
-        department: true,
-      },
-
-      orderBy: {
-        id: "desc",
-      },
-
-    });
-
-    res.status(200).json({
+    return res.json({
       success: true,
+      currentPage: page,
+      totalPages: Math.ceil(totalRecords / limit),
+      totalRecords,
       count: employees.length,
       employees,
     });
-
   } catch (error) {
-
-    console.log(error);
-
-    res.status(500).json({
+    console.error("Employees fetch failed:", error.message);
+    return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Unable to load employees",
     });
-
   }
-
 };
 
-// ======================
 // GET SINGLE EMPLOYEE
-// ======================
-
 export const getEmployeeById = async (req, res) => {
-
   try {
+    const id = Number(req.params.id);
 
-    const { id } = req.params;
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid employee ID",
+      });
+    }
 
     const employee = await prisma.employee.findUnique({
-
-      where: {
-        id: Number(id),
-      },
-
+      where: { id },
       include: {
         department: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            role: true,
+          },
+        },
       },
-
     });
 
     if (!employee) {
-
       return res.status(404).json({
         success: false,
         message: "Employee not found",
       });
-
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       employee,
     });
-
   } catch (error) {
-
-    console.log(error);
-
-    res.status(500).json({
+    console.error("Employee fetch failed:", error.message);
+    return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Unable to load employee",
     });
-
   }
-
 };
 
-// ======================
-// UPDATE EMPLOYEE
-// ======================
-
+// UPDATE EMPLOYEE + LINKED AGENT
 export const updateEmployee = async (req, res) => {
-
   try {
+    const id = Number(req.params.id);
 
-    const { id } = req.params;
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid employee ID",
+      });
+    }
+
+    const employee = await prisma.employee.findUnique({
+      where: { id },
+    });
+
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee not found",
+      });
+    }
 
     const {
       fullName,
@@ -218,90 +284,166 @@ export const updateEmployee = async (req, res) => {
       status,
     } = req.body;
 
-    const employee = await prisma.employee.findUnique({
+    const normalizedEmail =
+      email !== undefined
+        ? String(email).trim().toLowerCase()
+        : employee.email;
 
-      where: {
-        id: Number(id),
-      },
+    const normalizedPhone =
+      phone !== undefined
+        ? String(phone).trim()
+        : employee.phone;
 
-    });
+    const parsedDepartmentId =
+      departmentId !== undefined
+        ? Number(departmentId)
+        : employee.departmentId;
 
-    if (!employee) {
+    const parsedSalary =
+      salary !== undefined ? Number(salary) : employee.salary;
 
-      return res.status(404).json({
+    const parsedJoiningDate =
+      joiningDate !== undefined
+        ? new Date(joiningDate)
+        : employee.joiningDate;
+
+    if (
+      !Number.isInteger(parsedDepartmentId) ||
+      !Number.isFinite(parsedSalary) ||
+      parsedSalary < 0 ||
+      Number.isNaN(parsedJoiningDate.getTime())
+    ) {
+      return res.status(400).json({
         success: false,
-        message: "Employee not found",
+        message: "Invalid employee details",
       });
-
     }
 
-    const updatedEmployee = await prisma.employee.update({
+    const [emailConflict, phoneConflict, department] =
+      await Promise.all([
+        prisma.employee.findFirst({
+          where: {
+            email: normalizedEmail,
+            NOT: { id },
+          },
+        }),
+        prisma.employee.findFirst({
+          where: {
+            phone: normalizedPhone,
+            NOT: { id },
+          },
+        }),
+        prisma.department.findUnique({
+          where: { id: parsedDepartmentId },
+        }),
+      ]);
 
-      where: {
-        id: Number(id),
-      },
+    if (emailConflict || phoneConflict) {
+      return res.status(409).json({
+        success: false,
+        message: "Email or phone already belongs to another employee",
+      });
+    }
 
-      data: {
+    if (!department) {
+      return res.status(400).json({
+        success: false,
+        message: "Department not found",
+      });
+    }
 
-        fullName,
+    const linkedUser = employee.userId
+      ? await prisma.user.findUnique({
+          where: { id: employee.userId },
+        })
+      : null;
 
-        email,
+    const userEmailConflict = linkedUser
+      ? await prisma.user.findFirst({
+          where: {
+            email: normalizedEmail,
+            NOT: { id: linkedUser.id },
+          },
+        })
+      : await prisma.user.findUnique({
+          where: { email: normalizedEmail },
+        });
 
-        phone,
+    if (userEmailConflict) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already belongs to another login account",
+      });
+    }
 
-        departmentId: Number(departmentId),
+    const updatedEmployee = await prisma.$transaction(async (tx) => {
+      const updated = await tx.employee.update({
+        where: { id },
+        data: {
+          fullName:
+            fullName !== undefined ? fullName.trim() : employee.fullName,
+          email: normalizedEmail,
+          phone: normalizedPhone,
+          departmentId: parsedDepartmentId,
+          designation:
+            designation !== undefined
+              ? designation.trim()
+              : employee.designation,
+          salary: parsedSalary,
+          joiningDate: parsedJoiningDate,
+          address: address !== undefined ? address : employee.address,
+          status: status !== undefined ? status : employee.status,
+        },
+        include: {
+          department: true,
+        },
+      });
 
-        designation,
+      if (linkedUser) {
+        await tx.user.update({
+          where: { id: linkedUser.id },
+          data: {
+            name: updated.fullName,
+            email: normalizedEmail,
+          },
+        });
+      }
 
-        salary: Number(salary),
-
-        joiningDate: new Date(joiningDate),
-
-        address,
-
-        status,
-
-      },
-
+      return updated;
     });
 
-    res.status(200).json({
-
+    return res.status(200).json({
       success: true,
-
       message: "Employee Updated Successfully",
-
       employee: updatedEmployee,
-
     });
-
   } catch (error) {
+    console.error("Employee update failed:", error.message);
 
-    console.log(error);
-
-    res.status(500).json({
+    return res.status(error.code === "P2002" ? 409 : 500).json({
       success: false,
-      message: "Server Error",
+      message:
+        error.code === "P2002"
+          ? "Email or phone already exists"
+          : "Unable to update employee",
     });
-
   }
-
 };
 
-// ======================
-// DELETE EMPLOYEE
-// ======================
-
+// DELETE EMPLOYEE + LINKED AGENT LOGIN
 export const deleteEmployee = async (req, res) => {
-
   try {
+    const id = Number(req.params.id);
 
-    const { id } = req.params;
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid employee ID",
+      });
+    }
 
     const employee = await prisma.employee.findUnique({
-      where: {
-        id: Number(id),
-      },
+      where: { id },
     });
 
     if (!employee) {
@@ -311,82 +453,73 @@ export const deleteEmployee = async (req, res) => {
       });
     }
 
-    await prisma.employee.delete({
-      where: {
-        id: Number(id),
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.employee.delete({
+        where: { id },
+      });
+
+      if (employee.userId) {
+        await tx.user.deleteMany({
+          where: {
+            id: employee.userId,
+            role: "AGENT",
+          },
+        });
+      }
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: "Employee Deleted Successfully",
+      message: "Employee and linked Agent login deleted successfully",
     });
-
   } catch (error) {
-
-    console.log(error);
-
-    res.status(500).json({
+    console.error("Employee deletion failed:", error.message);
+    return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Unable to delete employee",
     });
-
   }
-
 };
 
-// ======================
 // GET DEPARTMENTS
-// ======================
-
 export const getDepartments = async (req, res) => {
-
   try {
-
     const departments = await prisma.department.findMany({
-
-      orderBy: {
-        name: "asc",
-      },
-
+      orderBy: { name: "asc" },
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       departments,
     });
-
   } catch (error) {
-
-    console.log(error);
-
-    res.status(500).json({
+    console.error("Departments fetch failed:", error.message);
+    return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Unable to load departments",
     });
-
   }
-
 };
 
-// ======================
 // CREATE DEPARTMENT
-// ======================
-
 export const createDepartment = async (req, res) => {
-
   try {
-
     const { name, description } = req.body;
+    const normalizedName = String(name || "").trim();
+
+    if (!normalizedName) {
+      return res.status(400).json({
+        success: false,
+        message: "Department name is required",
+      });
+    }
 
     const exists = await prisma.department.findUnique({
-      where: {
-        name,
-      },
+      where: { name: normalizedName },
     });
 
     if (exists) {
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
         message: "Department already exists",
       });
@@ -394,26 +527,25 @@ export const createDepartment = async (req, res) => {
 
     const department = await prisma.department.create({
       data: {
-        name,
-        description,
+        name: normalizedName,
+        description: description || null,
       },
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Department Created Successfully",
       department,
     });
-
   } catch (error) {
+    console.error("Department creation failed:", error.message);
 
-    console.log(error);
-
-    res.status(500).json({
+    return res.status(error.code === "P2002" ? 409 : 500).json({
       success: false,
-      message: "Server Error",
+      message:
+        error.code === "P2002"
+          ? "Department already exists"
+          : "Unable to create department",
     });
-
   }
-
 };
