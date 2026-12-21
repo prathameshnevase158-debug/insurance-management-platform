@@ -6,11 +6,7 @@ export const customerLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    console.log("=================================");
-    console.log("Login Request");
-    console.log("Email:", email);
-    console.log("Password:", password);
-
+ 
     const user = await prisma.user.findUnique({
       where: {
         email,
@@ -20,7 +16,7 @@ export const customerLogin = async (req, res) => {
       },
     });
 
-    console.log("User Found:", user);
+  
 
     if (!user) {
       return res.status(401).json({
@@ -29,7 +25,6 @@ export const customerLogin = async (req, res) => {
       });
     }
 
-    console.log("User Role:", user.role);
 
     if (user.role !== "CUSTOMER") {
       return res.status(401).json({
@@ -43,7 +38,6 @@ export const customerLogin = async (req, res) => {
       user.password
     );
 
-    console.log("Password Match:", isMatch);
 
     if (!isMatch) {
       return res.status(401).json({
@@ -63,7 +57,6 @@ export const customerLogin = async (req, res) => {
       }
     );
 
-    console.log("Customer Login Success");
 
     res.status(200).json({
       success: true,
@@ -76,8 +69,7 @@ export const customerLogin = async (req, res) => {
       },
     });
   } catch (error) {
-    console.log("Customer Login Error");
-    console.log(error);
+   console.error("Customer login failed:", error.message);
 
     res.status(500).json({
       success: false,

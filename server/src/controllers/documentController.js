@@ -254,3 +254,61 @@ export const deleteDocument = async (req, res) => {
   }
 
 };
+
+
+// ================= VERIFY DOCUMENT =================
+
+export const verifyDocument = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const { verificationStatus, verificationRemarks } = req.body;
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid document ID",
+      });
+    }
+
+    if (!["VERIFIED", "REJECTED"].includes(verificationStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Status must be VERIFIED or REJECTED",
+      });
+    }
+
+    const document = await prisma.document.findUnique({
+      where: { id },
+    });
+
+    if (!document) {
+      return res.status(404).json({
+        success: false,
+        message: "Document not found",
+      });
+    }
+
+    const updatedDocument = await prisma.document.update({
+      where: { id },
+      data: {
+        verificationStatus,
+        verificationRemarks: verificationRemarks || null,
+        verifiedAt: new Date(),
+        verifiedById: req.user.id,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Document ${verificationStatus.toLowerCase()} successfully`,
+      document: updatedDocument,
+    });
+  } catch (error) {
+    console.error("Document verification failed:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to verify document",
+    });
+  }
+};

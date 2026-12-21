@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -9,6 +10,7 @@ import {
   approveClaim,
   rejectClaim,
   getPendingClaims,
+  assignClaim,
 } from "../controllers/claimController.js";
 
 import { claimValidation } from "../validations/claimValidation.js";
@@ -29,6 +31,15 @@ const router = express.Router();
 
 // ================= CREATE CLAIM =================
 
+/**
+ * @swagger
+ * /api/claims:
+ *   post:
+ *     summary: Create a new claim
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ */
 router.post(
   "/",
   protect,
@@ -37,8 +48,57 @@ router.post(
   createClaim
 );
 
+// ================= ASSIGN CLAIM TO AGENT =================
+
+/**
+ * @swagger
+ * /api/claims/{id}/assign:
+ *   patch:
+ *     summary: Assign claim to an agent (Admin only)
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - agentId
+ *             properties:
+ *               agentId:
+ *                 type: integer
+ *     responses:
+ *       200:
+ *         description: Claim assigned successfully
+ *       404:
+ *         description: Claim or agent not found
+ */
+router.patch(
+  "/:id/assign",
+  protect,
+  authorize("ADMIN"),
+  assignClaim
+);
+
 // ================= GET ALL CLAIMS =================
 
+/**
+ * @swagger
+ * /api/claims:
+ *   get:
+ *     summary: Get all claims
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ */
 router.get(
   "/",
   protect,
@@ -46,9 +106,17 @@ router.get(
   getClaims
 );
 
-// ================= PENDING CLAIMS =================
-// IMPORTANT: Keep this before "/:id"
+// ================= GET PENDING CLAIMS =================
 
+/**
+ * @swagger
+ * /api/claims/pending:
+ *   get:
+ *     summary: Get pending claims
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ */
 router.get(
   "/pending",
   protect,
@@ -58,6 +126,21 @@ router.get(
 
 // ================= GET CLAIM BY ID =================
 
+/**
+ * @swagger
+ * /api/claims/{id}:
+ *   get:
+ *     summary: Get claim by ID
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ */
 router.get(
   "/:id",
   protect,
@@ -67,6 +150,15 @@ router.get(
 
 // ================= UPDATE CLAIM =================
 
+/**
+ * @swagger
+ * /api/claims/{id}:
+ *   put:
+ *     summary: Update claim
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ */
 router.put(
   "/:id",
   protect,
@@ -76,6 +168,15 @@ router.put(
 
 // ================= APPROVE CLAIM =================
 
+/**
+ * @swagger
+ * /api/claims/{id}/approve:
+ *   put:
+ *     summary: Approve claim
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ */
 router.put(
   "/:id/approve",
   protect,
@@ -85,6 +186,15 @@ router.put(
 
 // ================= REJECT CLAIM =================
 
+/**
+ * @swagger
+ * /api/claims/{id}/reject:
+ *   put:
+ *     summary: Reject claim
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ */
 router.put(
   "/:id/reject",
   protect,
@@ -94,6 +204,15 @@ router.put(
 
 // ================= DELETE CLAIM =================
 
+/**
+ * @swagger
+ * /api/claims/{id}:
+ *   delete:
+ *     summary: Delete claim (Admin only)
+ *     tags: [Claims]
+ *     security:
+ *       - bearerAuth: []
+ */
 router.delete(
   "/:id",
   protect,

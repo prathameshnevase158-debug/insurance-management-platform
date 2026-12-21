@@ -9,14 +9,14 @@ const options = {
       version: "1.0.0",
       description: "Backend API Documentation",
     },
-    servers: [
-  {
-    url: "https://insurance-management-platform-d5bn.onrender.com",
-    description: "Live Render Server",
-  },
+  servers: [
   {
     url: "http://localhost:5000",
     description: "Local Server",
+  },
+  {
+    url: "https://insurance-management-platform-d5bn.onrender.com",
+    description: "Live Render Server",
   },
 ],
     components: {

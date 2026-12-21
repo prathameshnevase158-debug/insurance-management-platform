@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -25,17 +26,30 @@ const router = express.Router();
  *   post:
  *     summary: Register New User
  *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - email
+ *               - password
+ *             properties:
+ *               name:
+ *                 type: string
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
  *     responses:
  *       201:
  *         description: Registration Successful
  *       400:
  *         description: Validation Error
  */
-router.post(
-  "/register",
-  registerValidation,
-  registerUser
-);
+router.post("/register", registerValidation, registerUser);
 
 /**
  * @swagger
@@ -43,16 +57,30 @@ router.post(
  *   post:
  *     summary: Login User
  *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: admin@gmail.com
+ *               password:
+ *                 type: string
+ *                 format: password
+ *                 example: your_password
  *     responses:
  *       200:
  *         description: Login Successful
  *       401:
  *         description: Invalid Credentials
  */
-router.post(
-  "/login",
-  loginUser
-);
+router.post("/login", loginUser);
 
 /**
  * @swagger
@@ -68,10 +96,6 @@ router.post(
  *       401:
  *         description: Unauthorized
  */
-router.get(
-  "/profile",
-  protect,
-  getProfile
-);
+router.get("/profile", protect, getProfile);
 
 export default router;

@@ -107,23 +107,23 @@ export const getCustomers = async (req, res) => {
       where: whereCondition,
     });
 
-    const customers = await prisma.user.findMany({
+    
+const customers = await prisma.user.findMany({
+  where: whereCondition,
+  select: {
+    id: true,
+    name: true,
+    email: true,
+    role: true,
+    customer: true,
+  },
+  orderBy: {
+    id: "desc",
+  },
+  skip,
+  take: limit,
+});
 
-      where: whereCondition,
-
-      include: {
-        customer: true,
-      },
-
-      orderBy: {
-        id: "desc",
-      },
-
-      skip,
-
-      take: limit,
-
-    });
 
     res.status(200).json({
 
@@ -317,8 +317,14 @@ export const getCustomerHistory = async (req, res) => {
 
       include: {
 
-        user: true,
-
+user: {
+  select: {
+    id: true,
+    name: true,
+    email: true,
+    role: true,
+  },
+},
         policies: {
 
           include: {

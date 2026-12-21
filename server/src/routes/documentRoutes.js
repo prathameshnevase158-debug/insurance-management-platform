@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import upload from "../config/multer.js";
@@ -8,6 +9,7 @@ import {
   getDocumentById,
   updateDocument,
   deleteDocument,
+  verifyDocument,
 } from "../controllers/documentController.js";
 
 import {
@@ -32,9 +34,28 @@ const router = express.Router();
  *     tags: [Documents]
  *     security:
  *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - customerId
+ *               - document
+ *             properties:
+ *               customerId:
+ *                 type: integer
+ *               document:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       201:
  *         description: Document Uploaded Successfully
+ *       400:
+ *         description: Invalid upload
+ *       401:
+ *         description: Unauthorized
  */
 router.post(
   "/",
@@ -55,12 +76,57 @@ router.post(
  *     responses:
  *       200:
  *         description: Documents fetched successfully
+ *       401:
+ *         description: Unauthorized
  */
 router.get(
   "/",
   protect,
   authorize("ADMIN", "AGENT"),
   getDocuments
+);
+
+/**
+ * @swagger
+ * /api/documents/{id}/verify:
+ *   patch:
+ *     summary: Verify or Reject Document
+ *     tags: [Documents]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - verificationStatus
+ *             properties:
+ *               verificationStatus:
+ *                 type: string
+ *                 enum: [VERIFIED, REJECTED]
+ *               verificationRemarks:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Document verification updated
+ *       400:
+ *         description: Invalid verification status
+ *       404:
+ *         description: Document not found
+ */
+router.patch(
+  "/:id/verify",
+  protect,
+  authorize("ADMIN", "AGENT"),
+  verifyDocument
 );
 
 /**
@@ -104,6 +170,17 @@ router.get(
  *         required: true
  *         schema:
  *           type: integer
+ *     requestBody:
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               customerId:
+ *                 type: integer
+ *               document:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       200:
  *         description: Document Updated Successfully
