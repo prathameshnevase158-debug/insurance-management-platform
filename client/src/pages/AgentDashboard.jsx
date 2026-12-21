@@ -7,31 +7,31 @@ const menuItems = [
   {
     title: "Customers",
     description: "Register and manage customers",
-    path: "/customers",
+    path: "/agent/customers",
     icon: "👥",
   },
   {
     title: "Policies",
-    description: "Create and manage insurance policies",
-    path: "/policies",
+    description: "View and manage policies",
+    path: "/agent/policies",
     icon: "📄",
   },
   {
     title: "Claims",
-    description: "Review and manage customer claims",
-    path: "/claims",
+    description: "Review your assigned claims",
+    path: "/agent/claims",
     icon: "📋",
   },
   {
     title: "Documents",
     description: "Verify customer documents",
-    path: "/documents",
+    path: "/agent/documents",
     icon: "📁",
   },
   {
     title: "Payments",
     description: "View premium payment records",
-    path: "/payments",
+    path: "/agent/payments",
     icon: "💳",
   },
 ];
@@ -55,13 +55,16 @@ export default function AgentDashboard() {
             <h1 className="text-xl font-bold text-blue-700">
               Insurance Management
             </h1>
-            <p className="text-sm text-gray-500">Agent Portal</p>
+            <p className="text-sm text-gray-500">
+              Agent Portal
+            </p>
           </div>
 
           <div className="flex items-center gap-4">
             <span className="text-sm text-gray-700">
               Welcome, {user?.name || "Agent"}
             </span>
+
             <button
               onClick={handleLogout}
               className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm"
@@ -76,8 +79,9 @@ export default function AgentDashboard() {
         <h2 className="text-2xl font-bold text-gray-800">
           Agent Dashboard
         </h2>
+
         <p className="text-gray-500 mt-1">
-          Manage customers, policies, claims and documents.
+          Welcome to your separate Agent Portal.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
@@ -87,13 +91,18 @@ export default function AgentDashboard() {
               to={item.path}
               className="bg-white p-6 rounded-xl shadow-sm border hover:shadow-md hover:border-blue-400 transition"
             >
-              <div className="text-3xl mb-4">{item.icon}</div>
+              <div className="text-3xl mb-4">
+                {item.icon}
+              </div>
+
               <h3 className="text-lg font-semibold text-gray-800">
                 {item.title}
               </h3>
+
               <p className="text-sm text-gray-500 mt-2">
                 {item.description}
               </p>
+
               <span className="inline-block mt-5 text-blue-600 font-medium text-sm">
                 Open module →
               </span>

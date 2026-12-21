@@ -30,6 +30,7 @@ import Reports from "./pages/Reports";
 import Employees from "./pages/Employees";
 import AddEmployee from "./pages/AddEmployee";
 import Departments from "./pages/Departments";
+import AgentClaims from "./pages/AgentClaims";
 
 // Agent
 import AgentLogin from "./pages/AgentLogin";
@@ -88,6 +89,7 @@ function App() {
       {/* Agent */}
       <Route path="/agent/login" element={<AgentLogin />} />
       <Route path="/agent/dashboard" element={<AgentDashboard />} />
+      <Route path="/agent/claims" element={<AgentClaims />} />
 
       {/* Customer */}
       <Route path="/customer/login" element={<CustomerLogin />} />

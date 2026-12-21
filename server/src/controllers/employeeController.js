@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
 
 // CREATE EMPLOYEE + AGENT LOGIN
+
 export const createEmployee = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -25,6 +26,7 @@ export const createEmployee = async (req, res) => {
       joiningDate,
       address,
       status,
+      password,
     } = req.body;
 
     const normalizedEmail = String(email || "").trim().toLowerCase();
@@ -37,11 +39,19 @@ export const createEmployee = async (req, res) => {
       !departmentId ||
       !designation?.trim() ||
       salary === undefined ||
-      !joiningDate
+      !joiningDate ||
+      !password
     ) {
       return res.status(400).json({
         success: false,
-        message: "All required employee fields must be provided",
+        message: "All required fields and password must be provided",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters",
       });
     }
 
@@ -93,9 +103,7 @@ export const createEmployee = async (req, res) => {
       });
     }
 
-    // Generate secure temporary password.
-    const temporaryPassword = randomBytes(12).toString("base64url");
-    const hashedPassword = await bcrypt.hash(temporaryPassword, 12);
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     const employee = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -130,11 +138,6 @@ export const createEmployee = async (req, res) => {
       success: true,
       message: "Employee and Agent login created successfully",
       employee,
-      agentLogin: {
-        email: normalizedEmail,
-        temporaryPassword,
-        message: "Share this temporary password securely. It is shown only once.",
-      },
     });
   } catch (error) {
     console.error("Employee creation failed:", error.message);
